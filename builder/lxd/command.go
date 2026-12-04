@@ -21,6 +21,13 @@ func ShellCommand(command string) *exec.Cmd {
 	return exec.Command("/bin/sh", "-c", command)
 }
 
+// shellQuote wraps a command in single quotes for /bin/sh -c, escaping any
+// single quotes inside it. Without this, embedded quotes terminate the
+// wrapper and the rest of the command is silently dropped.
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'"
+}
+
 // Yeah...LXD calls `lxc` because the command line is different between the
 // packages. This should also avoid a naming collision between the LXC builder.
 func LXDCommand(args ...string) (string, error) {
